@@ -51,6 +51,24 @@ docker run --gpus all \
     python3 -m sglang.launch_server --model-path meta-llama/Llama-3.1-8B-Instruct --host 0.0.0.0 --port 30000
 ```
 
+**Using Docker inside the container (Docker-in-Docker)**
+
+The `lmsysorg/sglang` images include Docker CLI and Docker Compose, allowing you to run `docker compose up` and other Docker commands inside the container. To enable this, mount the Docker socket from your host:
+
+```bash
+docker run --gpus all \
+    --shm-size 32g \
+    -p 30000:30000 \
+    -v ~/.cache/huggingface:/root/.cache/huggingface \
+    -v /var/run/docker.sock:/var/run/docker.sock \
+    --env "HF_TOKEN=<secret>" \
+    --ipc=host \
+    lmsysorg/sglang:latest \
+    bash
+```
+
+Once inside the container, you can use `docker` and `docker compose` commands as needed.
+
 ## Method 4: Using Kubernetes
 
 Please check out [OME](https://github.com/sgl-project/ome), a Kubernetes operator for enterprise-grade management and serving of large language models (LLMs).
